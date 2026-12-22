@@ -135,7 +135,10 @@ LootForge is a university Data Structures and Algorithms group project.
 
 | Contributor | GitHub |
 | --- | --- |
-| Project owner | [@ebrahimyosree](https://github.com/ebrahimyosree) |
+| Teammate | [Abd_alkhaliq](https://github.com/bdalkhalqbshyr) |
+| Teammate | [Hady_Helmy](https://github.com/HadyHelmy) |
+| Teammate | [Basant_MK](https://github.com/BasantMK) |
+| Teammate | [basmala_adel](https://github.com/basmalaadel1346) |
 | Teammate | [Name](https://github.com/USERNAME) |
 | Teammate | [Name](https://github.com/USERNAME) |
 
