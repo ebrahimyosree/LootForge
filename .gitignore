@@ -1,8 +1,36 @@
+# Python
 __pycache__/
-.pytest_cache/
-.venv/
 *.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local logs
+*.log
+
+# SQLite temporary files (keep intentional .db files, including the bundled save)
+*-journal
+*-wal
+*-shm
 *.db-journal
 *.db-wal
 *.db-shm
-lootforge-save.db
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Editors
+.vscode/
+.idea/
+
+# Operating systems
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini

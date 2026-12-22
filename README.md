@@ -1,115 +1,146 @@
 # LootForge
 
-LootForge is a desktop RPG inventory and trading simulator for a Data Structures & Algorithms course. Start at the Ashen Forge with a pack, a wooden sword, and 1,000 gold. Trade with the guild, combine ingredients, upgrade your loadout, and work through the quest journal.
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![PySide6](https://img.shields.io/badge/PySide6-6.x-41CD52?logo=qt&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-## Run
+**A Python RPG inventory and crafting simulator exploring data structures and algorithms.**
 
-Use Python 3.10 or newer. The application was exercised on Windows with Python 3.14 and PySide6 6.12.
+> **Repository status:** This checkout does not currently include the GUI or several application packages referenced by the launcher. As a result, the app does not start from this checkout yet. The README describes only functionality supported by files that are present and calls out the missing components below.
 
-```powershell
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python main.py
-.venv\Scripts\python -m pytest -q
+## Overview
+
+LootForge is a university Data Structures project. The checked-in code includes a Python application entry point, a recipe-crafting module, a directed graph implementation, and a SQLite database. The launcher is written to load a PySide6 GUI and a `GameManager`, but their packages are not included in this repository snapshot.
+
+## Features present in this checkout
+
+- **Recipe crafting:** register recipes, reject circular recipe dependencies, check ingredient quantities, craft batches, and queue crafting requests.
+- **Recipe dependency analysis:** render ingredient trees, calculate raw-material totals, and derive a crafting order.
+- **Directed weighted graph:** represent ingredient-to-product relationships and run breadth-first search, depth-first search, topological sorting, and cycle checks.
+- **SQLite project data:** the included `lootforge-save.db` has tables for items, inventory, character state, equipment, recipes, quests, markets, villages, and world state. The database access code and schema are not included.
+- **Application entry point:** `main.py` defines `--database`, `--2d`, `--screenshots`, and `--smoke` options. These paths rely on application modules that are absent from this checkout.
+
+## Architecture and data flow
+
+This diagram distinguishes imports visible in the checked-in code from missing packages. Dashed lines are references or intended connections; they are not all runnable in the current repository.
+
+```mermaid
+flowchart LR
+    User([User]) --> Main["main.py"]
+    Main -. "imports" .-> Manager["systems.game_manager<br/>(missing)"]
+    Main -. "creates with GameManager" .-> GUI["gui.window.MainWindow<br/>(missing)"]
+    GUI -. "receives game manager" .-> Manager
+    Manager -.-> Systems["systems package<br/>(missing)"]
+    Systems -.-> Structures["data_structures package<br/>(missing)"]
+    Systems -.-> Access["data_access package<br/>(missing)"]
+    Craft["crafting_system.py"] -. "imports data_structures.graph" .-> GraphPackage["data_structures.graph<br/>(missing)"]
+    GraphPackage -. "similarly named file present at repository root" .-> Graph["graph.py"]
+    Access -. "database file present; access layer absent" .-> DB[("lootforge-save.db")]
 ```
 
-On macOS and Linux, use `.venv/bin/python`. The first launch initializes `lootforge-save.db` from the included SQLite database. Use `python main.py --database path/to/save.db` to open or create another save, or add `--2d` to use the painted previews. The app falls back to the painted views when a 3D scene reports an error.
+`main.py` imports `systems.game_manager` before starting. Separately, `crafting_system.py` imports `data_structures.graph`, while the available `graph.py` is at the repository root. Restore or align these packages before expecting the application to launch.
 
-```powershell
-python main.py --smoke
-python main.py --screenshots screenshots
-python -m data_access.seed custom-save.db
+## Data structures in the checked-in code
+
+Only `Graph` is implemented among the eight structures listed in the original project description. The other seven implementations and their game usage are not present in this checkout; their operation costs are therefore not reported as if they were implemented.
+
+| Data structure | Implementation and use found here | Core operation complexity | Space |
+| --- | --- | --- | --- |
+| `HashTable` | Not found | N/A | N/A |
+| `Graph` | `graph.py`; recipe dependencies in `crafting_system.py` (the import path does not match the current file location) | Add vertex: O(1) expected. Add/remove edge: O(out-degree(u) + in-degree(v)). BFS, DFS, topological sort, cycle check: O(V + E). | O(V + E) |
+| `BinarySearchTree` | Not found | N/A | N/A |
+| `Heap` / `PriorityQueue` | Not found | N/A | N/A |
+| `Stack` | Not found | N/A | N/A |
+| `Queue` | Not found; crafting requests use a Python list with a head index | N/A | N/A |
+| `LinkedList` | Not found | N/A | N/A |
+| `CustomArray` | Not found | N/A | N/A |
+
+Graph costs assume its adjacency dictionaries and Python lists, as implemented. Edge updates scan the relevant adjacency lists; traversal costs are linear in vertices and edges.
+
+## Project structure
+
+```text
+LootForge/
+├── .gitignore                       # Python, editor, OS, and SQLite temporary-file exclusions
+├── LootForge_Presentation_Notes.docx # Project presentation notes
+├── LICENSE                           # MIT License
+├── PLAN.md                          # Implementation planning notes
+├── README.md                        # Project overview and setup
+├── crafting_system.py               # Recipe, crafting, and dependency-analysis logic
+├── graph.py                         # Directed weighted graph implementation
+├── lootforge-save.db                # Included SQLite database
+├── main.py                          # Application entry point and CLI options
+├── requirements.txt                 # Runtime third-party dependencies
+└── screenshots/                     # Screens from the app, crafting, and world
 ```
 
-The seed command creates a database from `data_access/schema.sql` and `data_access/seed.sql`. It verifies SQLite integrity and foreign keys before installing the file. Pass `--replace` only when you intend to replace that database. Opening a compatible legacy save applies the numbered migrations in a transaction.
+The `gui/`, `systems/`, `data_structures/`, and `data_access/` directories described by the application imports are not present.
 
-## Play
+## Getting started
 
-The **Guild Guide** opens on first launch. Reopen it from the sidebar to revisit any of its lessons.
+These are the intended setup commands. **Launching is currently blocked** because `systems.game_manager` and `gui.window` are missing; restore the application packages before running the final command.
 
-At the **Tavern**, play **Mimic Match** to find six pairs in as few turns as possible. In **Goblin Shift**, click the goblin or press the matching key from 1 to 9. The bearded foreman costs two points. Untimed practice lets you advance each wave by hand, with a separate personal best. Records are kept locally.
+```bash
+git clone https://github.com/ebrahimyosree/LootForge.git
+cd LootForge
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python main.py
+```
 
-- **Inventory** lets you drag stacks to move, merge or swap them. Tab to the grid and use the arrow keys to select and Enter to inspect. Use the filters to find an item by name, type or rarity. Discard asks for confirmation.
-- **Equipment** compares compatible gear against the current item before you equip it. Drag the hero to rotate, or use the arrow buttons. The accessory slot and the six armor and weapon slots each accept their designated item kind.
-- **Market** includes the fixed-price quartermaster, the guild exchange, and selling from your pack. The exchange fills eligible offers from lowest price upward. The guild reprices its own stock from supply and recent net demand. Player listings keep their asking price.
-- **Crafting** shows the selected recipe's direct and transitive ingredients. Scroll to zoom, drag to pan, and use BFS and DFS to highlight the traversal. Raw-material totals combine shared intermediate demand before rounding their batches.
-- **Quests** use higher numeric priority first. Easy ranks 15, Medium 10, and Hard 5. Equal priorities retain ascending quest IDs. Complete prerequisites and deliver the listed items to claim a reward. Every level uses 100 × current level XP and carries surplus XP forward.
-- **Statistics** charts character totals and pack rarity. **DSA Performance** measures searches and sorts in a worker and runs the 0/1 optimizer. The built-in example reaches value **260** at capacity **20** by taking the sword, shield, and cuirass. The inventory optimizer treats each stack as one candidate.
+On Windows, activate the environment with `.venv\Scripts\activate` instead. The entry point also defines `python main.py --2d`, `python main.py --database path/to/save.db`, `python main.py --screenshots screenshots`, and `python main.py --smoke`; these also require the missing application packages.
 
-**Ctrl+S** saves, **Ctrl+Z** undoes, and **Ctrl+Y** redoes. History applies to the running session. Undo restores the inventory, gear, gold, stock, market demand, receipts, and quest progress together. Reduce motion skips counter transitions and traversal animation. Crafting then shows a short still spark effect.
+## Screenshots and demo
 
-## The Ashwild
+Screenshots supplied with the project:
 
-Open **Ashwild** from the sidebar or Dashboard to enter the single-player voxel world. Terrain generates in chunks as you travel. Follow the emberstones to Cinderwatch Ruin or use the north map to find Glassroot Grove, the Broken Gate, and the Silent Foundry. Trees, exposed rock and underground veins provide materials for building, trade, and forge recipes.
-
-| Control | Action |
+| Ashwild | Crafting |
 | --- | --- |
-| WASD, Space, Shift | Move, jump, and sprint |
-| Mouse after clicking the view, or arrow keys | Look around |
-| Left click, F, E | Strike or mine, strike only, mine only |
-| Right click or B | Place the selected block |
-| Keys 1–3 or mouse wheel | Select wood, fieldstone, or packed earth |
-| Q, V, R | Hold to guard or tap near impact to parry, dodge, drink a health potion |
-| T, G, J | Talk to a nearby resident, light a nearby beacon, open the quest journal |
-| Esc, Ctrl+S | Release the mouse, save your expedition |
+| ![Ashwild world view](screenshots/12-ashwild.png) | ![Crafting recipe explorer](screenshots/05-crafting.png) |
 
-The creatures signal before they attack. Time Q around the **Parry now** prompt for a counterattack window, or dodge through the strike with V. Land three hits in a row for a staggering finisher. Holding the primary mouse button repeats strikes or mining strokes. Equipment stats affect attack and defense. Discoveries and defeated creatures award XP and gold once. Recall to Ember Camp to rest. A defeat returns you to the camp with full health for up to 20 gold. Mining and building use the same pack as the forge. You can undo those edits until a fight or discovery changes your progress. The saved game includes your location, block edits, and one-time rewards. With `--2d`, the same expedition uses an overhead view and keyboard aiming.
+| Market | Quests |
+| --- | --- |
+| ![Market trading screen](screenshots/04-market.png) | ![Quest journal](screenshots/06-quests.png) |
 
-[Ashwild screenshot](screenshots/12-ashwild.png) · [Combat screenshot](screenshots/ashwild-combat.png)
+| Statistics | DSA performance |
+| --- | --- |
+| ![Character and inventory statistics](screenshots/07-statistics.png) | ![Search, sort, and knapsack performance screen](screenshots/08-dsa-performance.png) |
 
-## World map and fast travel
+| Mimic Match | Goblin Shift |
+| --- | --- |
+| ![Mimic Match tavern game](screenshots/09-tavern-mimic.png) | ![Goblin Shift tavern game](screenshots/10-tavern-goblin.png) |
 
-Press **M** in the Ashwild to open the world map. Drag to pan and scroll to zoom. The directory lists residents and all active quests. Quest pins show the next objective with a fixed location or the resident who takes the turn-in. Objectives that can be done anywhere appear in the directory without a pin.
+| Guild Guide | Item inspection |
+| --- | --- |
+| ![Guild Guide lesson screen](screenshots/11-guild-guide.png) | ![Iron Sword item inspection](screenshots/13-item-inspection.png) |
 
-Visit each village on foot to unlock its fast travel destination. Select an unlocked village and choose **Fast travel**. Travel is available outside combat, and your arrival position is written with your next save.
+| Willowcross | Copperwick |
+| --- | --- |
+| ![Willowcross village](screenshots/village-willowcross.png) | ![Copperwick village](screenshots/village-copperwick.png) |
 
-Press **I** from the Ashwild or the map to open the inventory. **Esc** returns to the view you were using.
+| Lanternrest | Moonwater Ford |
+| --- | --- |
+| ![Lanternrest village](screenshots/village-lanternrest.png) | ![Moonwater Ford encounter](screenshots/village-moonwater.png) |
 
-[Ashwild world map](screenshots/world-map.png)
+| Village commission | Armored equipment model |
+| --- | --- |
+| ![Village commission details](screenshots/village-commission.png) | ![Armored character equipment preview](screenshots/equipment-armored-detail.png) |
 
-## Villages and trade
+## Team and academic context
 
-Follow the west road from Ember Camp to **Willowcross**, then take the east road to **Copperwick** and follow the ridge north to **Lanternrest**. Residents walk between their posts as daylight changes. You can rest in any village.
+LootForge is a university Data Structures and Algorithms group project.
 
-Stand near a resident and press **T**. Ask about the village on the **Talk** tab, compare their prices under **Trade**, or accept and turn in local jobs under **Commissions**. Village prices and stock are independent from the forge market. Stock, receipts, quest progress, and rewards are included in your save.
+| Contributor | GitHub |
+| --- | --- |
+| Project owner | [@ebrahimyosree](https://github.com/ebrahimyosree) |
+| Teammate | [Name](https://github.com/USERNAME) |
+| Teammate | [Name](https://github.com/USERNAME) |
 
-Start **The Letter at Moonwater** with Mara Reed to meet Fen at the ford. Later jobs lead to Chime Quarry, Galespan Bridge, and Windcall Observatory. The **Villages** journal filter shows local commissions. **Find resident** pins the giver on the world HUD.
+Add the course, institution, term, and remaining contributor profiles when those details are ready to publish.
 
-[Willowcross](screenshots/village-willowcross.png) · [Village trade](screenshots/village-trade.png) · [Commissions](screenshots/village-commission.png)
+## License
 
-## Field quests
-
-The journal contains 24 quests, including ten field objectives and eight village commissions. Start with **Beyond the Ember Gate**. Pin an accepted quest to show its next objective and compass direction in the Ashwild. The four-beacon chain ends at the Silent Foundry, where the Bellkeeper attacks faster after losing half its health. The **Bellkeeper Clasp** is the final quest reward.
-
-Mining, building, crafting, fighting, and lighting beacons count toward their corresponding objectives. You can make progress before accepting a quest. Building commissions count different locations. **Ready to claim** filters the journal to completed objectives. Press **J** to claim a reward from the field.
-
-[Field journal](screenshots/06-quests.png) · [Cinderwatch beacon](screenshots/ashwild-beacon.png)
-
-## Design and complexity
-
-The Qt pages call GameManager. GameManager coordinates the existing domain models, custom structures, and feature systems. Only the repositories open SQLite connections and execute SQL. Saves write one transaction and check a world revision to detect concurrent changes.
-
-| Structure or algorithm | Where it runs | Cost |
-| --- | --- | --- |
-| CustomArray | Inventory slots and optimizer rows | O(1) indexed access, O(c) occupancy or resize |
-| LinkedList | Catalog buckets and graph edges | O(1) prepend, O(n) search or remove |
-| Stack | Undo/redo, graph DFS, and BST traversal | O(1) push and pop |
-| Queue | Craft requests, BFS, and topological ordering | O(1) enqueue and dequeue |
-| HashTable | Catalog, crafting, quest state and market lookups | O(1) expected lookup, O(n) worst case and resize |
-| Binary search tree | Exchange offers indexed by price | O(h) key lookup, O(h + k) range query |
-| Heap | Ranked quest journal with FIFO tie-breaking | O(log n) insert or extract, O(1) peek |
-| Graph | Recipe and quest dependency paths | O(V + E) expected for BFS, DFS, and topological ordering |
-| Binary search | Sorted catalog and lookup benchmark | O(log n) after ordering |
-| Selection sort | Inventory sorting and benchmark | O(n²) time |
-| Merge sort | Ordered catalog and sort benchmark | O(n log n) time, O(n) auxiliary space |
-| 0/1 Knapsack | Best-value weighted pack | O(n × capacity) time and space |
-| Inventory add/remove | Item stacks in a pack with c slots | O(c) time |
-| Undo/redo snapshot | Restore the affected game session | Space scales with saved pack, journal and market data |
-
-BST height h can reach n for sorted insertions. The benchmark excludes index construction for the lookup measurements. Every search receives the same targets and each sort gets the same shuffled input.
-
-## Visual assets
-
-The item icons, QPainter forge mural, tavern artwork, and Qt Quick 3D meshes were made for this project. Rowan’s sculpted mesh drives both the rotatable 3D model and the painted fallback. Run `python -m gui.generate_assets` to regenerate the item PNGs. The interface uses system Georgia and Segoe UI fonts. No third-party art assets are bundled.
-
-[Page captures](screenshots/contact-sheet.png) show the desktop screens. The workspace did not contain SPEC.md. The palette, folder decisions and capacity-20 sample follow the project brief and the choices recorded in [PLAN.md](PLAN.md).
+LootForge is licensed under the MIT License. See [`LICENSE`](LICENSE) for the full text.
