@@ -140,7 +140,7 @@ LootForge is a university Data Structures and Algorithms group project.
 | Teammate | [Basant_MK](https://github.com/BasantMK) |
 | Teammate | [basmala_adel](https://github.com/basmalaadel1346) |
 | Teammate | [Hana-Tarek](https://github.com/Hana-Tarek) |
-| Teammate | [Name](https://github.com/USERNAME) |
+| Teammate | [lmaryamtarekl](https://github.com/lmaryamtarekl) |
 
 Add the course, institution, term, and remaining contributor profiles when those details are ready to publish.
 
